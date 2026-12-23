@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops Resume</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f0f4f8;--card:#fff;--ink:#17202b;--mute:#566575;--main:#b3261e;--on:#fff;--pop:#ffb4a9;--line:#d3dde7}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#12181f;--card:#1e2732;--ink:#edf2f8;--mute:#a7b5c4;--main:#ffb4a9;--on:#3b0906;--pop:#8c2019;--line:#35424f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}
+a{color:var(--main);font-weight:600}
+h1{font-size:32px;line-height:1.2;margin:18px 0 4px;font-weight:800}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+p{color:var(--mute);margin:0 0 8px}
+label{display:block;margin:14px 0;font-weight:600}
+input,textarea{display:block;width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{width:100%;font:600 16px Sora,system-ui,sans-serif;border:0;border-radius:12px;padding:15px;background:var(--main);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5}
+#out a{display:block;margin-top:12px}
+#out img{display:block;max-width:100%;border-radius:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Zero8Ops home</a>
+<h1><span>Zero8Ops Resume</span></h1>
+<p>Fill the form in English. It is saved only in this browser.</p>
+<label>Full name<input id="name"></label>
+<label>Job or course you are applying for<input id="role"></label>
+<label>Phone<input id="phone"></label>
+<label>Email<input id="email"></label>
+<label>City<input id="city"></label>
+<label>About you<textarea id="about" rows="3"></textarea></label>
+<label>Education (one per line)<textarea id="edu" rows="4"></textarea></label>
+<label>Experience or projects (one per line)<textarea id="exp" rows="4"></textarea></label>
+<label>Skills<textarea id="skills" rows="2"></textarea></label>
+<label>Languages<input id="lang"></label>
+<button id="go">Make resume PDF</button>
+<p id="msg" role="status"></p>
+<div id="out"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),all=[...document.querySelectorAll('input,textarea')];let url;
+all.forEach(el=>{try{el.value=localStorage.getItem('z8r-'+el.id)||''}catch(e){}el.oninput=()=>{try{localStorage.setItem('z8r-'+el.id,el.value)}catch(e){}}});
+$('go').onclick=async()=>{$('out').textContent='';$('msg').textContent='';
+const v={};all.forEach(e=>v[e.id]=e.value.trim().replace(/₹/g,'Rs.').replace(/\t/g,' '));
+if(!v.name){$('msg').textContent='Write your name first.';return}
+try{const {PDFDocument,StandardFonts,rgb}=PDFLib,d=await PDFDocument.create(),font=await d.embedFont(StandardFonts.Helvetica),bold=await d.embedFont(StandardFonts.HelveticaBold);
+let page=d.addPage([595,842]),y=790;
+const line=(t,size,f)=>{if(y<50){page=d.addPage([595,842]);y=790}page.drawText(t,{x:50,y,size,font:f,color:rgb(.1,.1,.15)});y-=size*1.5};
+const write=(text,size=11,f=font)=>{for(const para of text.split('\n')){let cur='';for(let word of para.split(/\s+/).filter(Boolean)){
+while(f.widthOfTextAtSize(word,size)>495){let n=word.length;while(f.widthOfTextAtSize(word.slice(0,n),size)>495)n--;if(cur){line(cur,size,f);cur=''}line(word.slice(0,n),size,f);word=word.slice(n)}
+const t=cur?cur+' '+word:word;if(f.widthOfTextAtSize(t,size)>495){line(cur,size,f);cur=word}else cur=t}if(cur)line(cur,size,f)}};
+write(v.name,24,bold);if(v.role)write(v.role,13);write([v.phone,v.email,v.city].filter(Boolean).join('  |  '),10);
+for(const[k,t]of[['about','Profile'],['edu','Education'],['exp','Experience and projects'],['skills','Skills'],['lang','Languages']])if(v[k]){y-=12;if(y<90){page=d.addPage([595,842]);y=790}write(t,13,bold);write(v[k])}
+if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(new Blob([await d.save()],{type:'application/pdf'}));
+const a=document.createElement('a');a.href=url;a.download='resume.pdf';a.textContent='Download resume.pdf';$('out').append(a)}
+catch(e){$('msg').textContent=/encode/i.test(e.message)?'Please write in English letters only. Remove emojis and Hindi text.':'Could not make the PDF: '+e.message}};
+</script>
+</body>
+</html>

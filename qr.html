@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops QR</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff6dd;--card:#fff;--ink:#3d2506;--mute:#7d6540;--main:#8a4b00;--on:#fff;--pop:#ffc233;--line:#eedcae}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#211604;--card:#35260b;--ink:#fff1d1;--mute:#c9b185;--main:#ffc233;--on:#3d2506;--pop:#8a5a00;--line:#574016}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}
+a{color:var(--main);font-weight:600}
+h1{font-size:34px;line-height:1.2;margin:18px 0 4px;font-weight:800}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+p{color:var(--mute);margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button,#save{font:600 14px Sora,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;cursor:pointer}
+button[aria-pressed=true],#save{background:var(--main);color:var(--on);border-color:var(--main)}
+label{display:block;margin:14px 0;font-weight:600}
+input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+canvas{display:block;width:100%;max-width:300px;margin:18px auto;border-radius:16px}
+#save{display:block;text-align:center;text-decoration:none}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Zero8Ops home</a>
+<h1><span>Zero8Ops QR</span></h1>
+<p>Made on your phone. Nothing is uploaded.</p>
+<nav id="nav"></nav>
+<div id="fields"></div>
+<p id="msg" role="status"></p>
+<canvas id="qr" hidden></canvas>
+<a id="save" download="qr-code.png" hidden>Download QR code</a>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),enc=encodeURIComponent;
+const wifi=s=>s.replace(/([\\;,:"])/g,'\\$1');
+const M={
+'Link or text':{f:[['t','Link or text']],make:v=>v.t},
+UPI:{f:[['id','UPI ID (like name@bank)'],['name','Name of receiver'],['am','Amount in ₹ (optional)']],
+make:v=>/^[\w.\-]+@[\w.\-]+$/.test(v.id)&&v.name&&(!v.am||+v.am>0)?'upi://pay?pa='+v.id+'&pn='+enc(v.name)+'&cu=INR'+(v.am?'&am='+(+v.am).toFixed(2):''):''},
+'Wi-Fi':{f:[['s','Wi-Fi name'],['p','Password (empty if open)']],make:v=>v.s?'WIFI:T:'+(v.p?'WPA':'nopass')+';S:'+wifi(v.s)+';P:'+wifi(v.p)+';;':''},
+WhatsApp:{f:[['n','Mobile number (10 digits)'],['m','Message (optional)']],make:v=>/^\d{10}$/.test(v.n)?'https://wa.me/91'+v.n+(v.m?'?text='+enc(v.m):''):''}
+};
+function draw(text){const c=$('qr');$('msg').textContent='';c.hidden=$('save').hidden=true;
+if(!text){$('msg').textContent='Fill the details correctly to see your QR code.';return}
+try{qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(text);q.make();
+const n=q.getModuleCount(),s=Math.ceil(800/(n+8)),g=c.getContext('2d');c.width=c.height=(n+8)*s;
+g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';
+for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+4)*s,(y+4)*s,s,s);
+$('save').href=c.toDataURL();c.hidden=$('save').hidden=false}
+catch(e){$('msg').textContent='Could not make the QR code. Try shorter text.'}}
+function show(k){const m=M[k];document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k));
+$('fields').textContent='';
+for(const[id,text]of m.f){const l=document.createElement('label'),i=document.createElement('input');l.textContent=text;i.id=id;l.append(i);$('fields').append(l)}
+const go=()=>{const v={};m.f.forEach(([id])=>v[id]=$(id).value.trim());draw(m.make(v))};$('fields').oninput=go;go()}
+for(const k in M){const b=document.createElement('button');b.textContent=k;b.onclick=()=>show(k);$('nav').append(b)}
+show('Link or text');
+</script>
+</body>
+</html>

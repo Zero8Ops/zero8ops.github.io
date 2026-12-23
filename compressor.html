@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops Compressor</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eafaf0;--card:#fff;--ink:#0f3320;--mute:#557565;--main:#157347;--on:#fff;--pop:#8ee6b0;--line:#c6e9d4}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0a2014;--card:#133323;--ink:#e6fbee;--mute:#9cc5ae;--main:#8ee6b0;--on:#0a2014;--pop:#1d6b45;--line:#245039}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}
+a{color:var(--main);font-weight:600}
+h1{font-size:32px;line-height:1.2;margin:18px 0 4px;font-weight:800}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+p{color:var(--mute);margin:0 0 8px}
+label{display:block;margin:14px 0;font-weight:600}
+input,textarea{display:block;width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{width:100%;font:600 16px Sora,system-ui,sans-serif;border:0;border-radius:12px;padding:15px;background:var(--main);color:var(--on);cursor:pointer}
+button:disabled{opacity:.5}
+#out a{display:block;margin-top:12px}
+#out img{display:block;max-width:100%;border-radius:12px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Zero8Ops home</a>
+<h1><span>Zero8Ops Compressor</span></h1>
+<p>Your photos stay on your phone.</p>
+<label>Choose photos<input type="file" id="file" accept="image/*" multiple></label>
+<label>Maximum size in KB<input type="number" id="kb" value="100" min="5"></label>
+<button id="go">Compress photos</button>
+<p id="msg" role="status"></p>
+<div id="out"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let urls=[];
+$('go').onclick=async()=>{const files=[...$('file').files],max=+$('kb').value*1024;
+urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';
+if(!files.length||!(max>0)){$('msg').textContent='Choose a photo and enter a size in KB.';return}
+$('go').disabled=true;$('msg').textContent='Working…';let failed=0,over=0;
+for(const f of files){try{const b=await createImageBitmap(f,{imageOrientation:'from-image'});
+let s=Math.min(1,3000/Math.max(b.width,b.height)),q=.9,blob;
+for(let i=0;i<20;i++){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(b.width*s));c.height=Math.max(1,Math.round(b.height*s));
+const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
+blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob.size<=max)break;if(q>.5)q-=.1;else s*=.8}
+if(blob.size>max)over++;
+if(f.type==='image/jpeg'&&f.size<=max&&blob.size>=f.size)blob=f;
+const u=URL.createObjectURL(blob),a=document.createElement('a'),im=new Image();urls.push(u);
+a.href=u;a.download=f.name.replace(/\.[^.]+$/,'')+'-small.jpg';a.textContent='Download '+a.download+' ('+Math.ceil(f.size/1024)+' KB → '+Math.ceil(blob.size/1024)+' KB)';
+im.src=u;im.alt='Preview';a.append(im);$('out').append(a)}catch(e){failed++}}
+$('msg').textContent=failed?failed+' file(s) could not be opened. Try JPG or PNG.':over?'Some photos could not go under this size.':'Ready. Tap to download.';
+$('go').disabled=false};
+</script>
+</body>
+</html>
