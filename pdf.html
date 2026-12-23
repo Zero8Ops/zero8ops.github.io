@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops PDF</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf0f4;--card:#fff;--ink:#3a1035;--mute:#80607a;--main:#8e1f5f;--on:#fff;--pop:#ff8a65;--line:#efd3df}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#21091e;--card:#341230;--ink:#fde9f2;--mute:#c59cb9;--main:#ff8a65;--on:#2b0b22;--pop:#c2387f;--line:#57264f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 48px}
+a{color:var(--main);font-weight:600}
+h1{font-size:36px;margin:18px 0 0;font-weight:800}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+p{color:var(--mute);margin:4px 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button,.pick{font:600 14px Sora,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;cursor:pointer}
+nav button[aria-pressed=true],#go{background:var(--main);color:var(--on);border-color:var(--main)}
+.pick{display:block;margin:16px 0 10px;text-align:center;padding:30px 14px;border:2px dashed var(--pop)}
+.pick input{position:absolute;opacity:0;width:1px}
+.pick:focus-within{outline:3px solid var(--pop)}
+li{display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}
+ul{list-style:none;padding:0;margin:0}
+li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+li button{padding:6px 10px}
+label.f{display:block;margin:12px 0;font-weight:600}
+input[type=text],input[type=number],select{display:block;width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+#go{width:100%;margin-top:8px;padding:15px;font-size:16px}
+#go:disabled{opacity:.5}
+#msg{margin-top:14px;font-weight:600;color:var(--ink)}
+#out a{display:block;margin-top:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Zero8Ops home</a>
+<h1><span>Zero8Ops PDF</span></h1>
+<p>Your files stay on your phone. Nothing is uploaded.</p>
+<nav id="nav"></nav>
+<p id="help" style="margin-top:14px"></p>
+<label class="pick"><span id="pickText"></span><input type="file" id="file"></label>
+<ul id="list"></ul>
+<div id="opts"></div>
+<button id="go" disabled></button>
+<div id="msg" role="status"></div>
+<div id="out"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const kb='<label class="f">Maximum size in KB (optional)<input type="number" id="kb" placeholder="200" min="20"></label>';
+const M={
+img:{t:'Photos to PDF',h:'Choose photos, set their order, and make one PDF.',a:'image/*',many:1,go:'Make PDF',o:'<label class="f">Page size<select id="size"><option value="a4">A4</option><option value="fit">Same as photo</option></select></label>'+kb},
+merge:{t:'Merge',h:'Join several PDFs in the order shown.',a:'application/pdf',many:1,go:'Merge PDFs',o:''},
+pages:{t:'Edit pages',h:'Keep, delete or rotate pages.',a:'application/pdf',go:'Save PDF',o:'<label class="f">Action<select id="act"><option value="keep">Keep only these pages</option><option value="del">Delete these pages</option><option value="rot">Rotate these pages</option></select></label><label class="f">Page numbers<input type="text" id="range" placeholder="1, 3, 5-7"></label>'},
+num:{t:'Page numbers',h:'Add a number at the bottom of every page.',a:'application/pdf',go:'Add numbers',o:''},
+small:{t:'Compress',h:'Makes pages into images, so text can no longer be selected.',a:'application/pdf',go:'Compress PDF',o:kb},
+jpg:{t:'PDF to JPG',h:'Save each page as a photo.',a:'application/pdf',go:'Make JPGs',o:''}
+};
+let mode='img',files=[],urls=[];
+for(const k in M){const b=document.createElement('button');b.textContent=M[k].t;b.dataset.k=k;b.onclick=()=>setMode(k);$('nav').append(b)}
+function clearOut(){urls.forEach(URL.revokeObjectURL);urls=[];$('out').textContent='';$('msg').textContent=''}
+function setMode(k){mode=k;files=[];const m=M[k];
+document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+$('help').textContent=m.h;$('file').accept=m.a;$('file').multiple=!!m.many;
+$('pickText').textContent=m.many?'Tap to add files':'Tap to choose a PDF';
+$('opts').innerHTML=m.o;$('go').textContent=m.go;clearOut();draw()}
+$('file').onchange=e=>{const n=[...e.target.files].map(f=>({f,r:0}));files=M[mode].many?files.concat(n):n;e.target.value='';clearOut();draw()};
+function draw(){$('list').textContent='';files.forEach((x,i)=>{const li=document.createElement('li'),s=document.createElement('span');
+s.textContent=(i+1)+'. '+x.f.name+(x.r?' ('+x.r+'°)':'');li.append(s);
+const add=(t,l,fn)=>{const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-label',l);b.onclick=()=>{fn();clearOut();draw()};li.append(b)};
+if(M[mode].many){add('↑','Move up',()=>{if(i)[files[i-1],files[i]]=[files[i],files[i-1]]});add('↓','Move down',()=>{if(i<files.length-1)[files[i+1],files[i]]=[files[i],files[i+1]]})}
+if(mode==='img')add('⟳','Rotate',()=>x.r=(x.r+90)%360);
+add('✕','Remove',()=>files.splice(i,1));$('list').append(li)});
+$('go').disabled=!files.length}
+function give(data,name,type){const blob=new Blob([data],{type}),u=URL.createObjectURL(blob),a=document.createElement('a');urls.push(u);a.href=u;a.download=name;a.textContent='Download '+name+' ('+Math.ceil(blob.size/1024)+' KB)';$('out').append(a)}
+const load=async f=>PDFLib.PDFDocument.load(await f.arrayBuffer());
+const bytes=url=>Uint8Array.from(atob(url.split(',')[1]),c=>c.charCodeAt(0));
+function jpeg(src,scale,q,rot){const w=Math.round(src.width*scale),h=Math.round(src.height*scale),c=document.createElement('canvas'),side=rot%180;
+c.width=side?h:w;c.height=side?w:h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+g.translate(c.width/2,c.height/2);g.rotate(rot*Math.PI/180);g.drawImage(src,-w/2,-h/2,w,h);
+return{data:bytes(c.toDataURL('image/jpeg',q)),w:c.width,h:c.height}}
+/* shrink quality and size until under the KB limit */
+async function fit(build){const max=+($('kb')?.value||0)*1024;let s=1,q=.85,out;
+for(let i=0;i<10;i++){out=await build(s,q);if(!max||out.length<=max)return out;if(q>.5)q-=.15;else s*=.75}
+$('msg').textContent='Could not get under the limit. This is the smallest version.';return out}
+async function pdfPages(f){pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const d=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+return{n:d.numPages,async get(i){const p=await d.getPage(i),base=p.getViewport({scale:1}),v=p.getViewport({scale:Math.min(2,2000/Math.max(base.width,base.height))}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await p.render({canvasContext:c.getContext('2d'),viewport:v}).promise;return{c,w:base.width,h:base.height}}}}
+function parse(text,n){const set=new Set();for(const part of text.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Write pages like 1, 3, 5-7.');const a=+m[1],b=+(m[2]||a);if(a<1||b>n||a>b)throw Error('This PDF has pages 1 to '+n+'.');for(let i=a;i<=b;i++)set.add(i-1)}return set}
+const run={
+async img(){const pics=[];for(const x of files)pics.push({b:await createImageBitmap(x.f,{imageOrientation:'from-image'}),r:x.r});
+const size=$('size').value;
+give(await fit(async(s,q)=>{const d=await PDFLib.PDFDocument.create();for(const p of pics){const base=Math.min(1,2000/Math.max(p.b.width,p.b.height)),j=jpeg(p.b,base*s,q,p.r),im=await d.embedJpg(j.data);
+let W=j.w*.5/s,H=j.h*.5/s;if(size==='a4'){[W,H]=j.w>j.h?[842,595]:[595,842]}
+const k=Math.min(W/j.w,H/j.h),page=d.addPage([W,H]);page.drawImage(im,{x:(W-j.w*k)/2,y:(H-j.h*k)/2,width:j.w*k,height:j.h*k})}return d.save()}),'photos.pdf','application/pdf')},
+async merge(){if(files.length<2)throw Error('Add at least 2 PDFs.');const d=await PDFLib.PDFDocument.create();for(const x of files){const s=await load(x.f);(await d.copyPages(s,s.getPageIndices())).forEach(p=>d.addPage(p))}give(await d.save(),'merged.pdf','application/pdf')},
+async pages(){const s=await load(files[0].f),n=s.getPageCount(),set=parse($('range').value,n),act=$('act').value;let d=s;
+if(act==='rot')set.forEach(i=>{const p=s.getPage(i);p.setRotation(PDFLib.degrees((p.getRotation().angle+90)%360))});
+else{const keep=s.getPageIndices().filter(i=>set.has(i)===(act==='keep'));if(!keep.length)throw Error('That would delete every page.');d=await PDFLib.PDFDocument.create();(await d.copyPages(s,keep)).forEach(p=>d.addPage(p))}
+give(await d.save(),'edited.pdf','application/pdf')},
+async num(){const d=await load(files[0].f),font=await d.embedFont(PDFLib.StandardFonts.Helvetica);d.getPages().forEach((p,i)=>{const box=p.getCropBox();p.drawText(String(i+1),{x:box.x+box.width/2-4,y:box.y+18,size:11,font})});give(await d.save(),'numbered.pdf','application/pdf')},
+async small(){const src=await pdfPages(files[0].f),pages=[];for(let i=1;i<=src.n;i++)pages.push(await src.get(i));
+const out=await fit(async(s,q)=>{const d=await PDFLib.PDFDocument.create();for(const p of pages){const j=jpeg(p.c,s*.8,q-.2,0),im=await d.embedJpg(j.data);d.addPage([p.w,p.h]).drawImage(im,{x:0,y:0,width:p.w,height:p.h})}return d.save()});
+if(out.length>=files[0].f.size){$('msg').textContent='This PDF is already small. Keep your original.';return}give(out,'compressed.pdf','application/pdf')},
+async jpg(){const src=await pdfPages(files[0].f);for(let i=1;i<=src.n;i++){const p=await src.get(i);give(jpeg(p.c,1,.9,0).data,'page-'+i+'.jpg','image/jpeg')}}
+};
+$('go').onclick=async()=>{clearOut();$('go').disabled=true;$('go').textContent='Working…';
+try{await run[mode]();if(!$('msg').textContent)$('msg').textContent='Ready. Tap to download.'}
+catch(e){$('msg').textContent=/encrypt/i.test(e.message)?'This PDF is password protected. Remove the password first.':'Could not finish: '+e.message}
+$('go').textContent=M[mode].go;$('go').disabled=!files.length};
+setMode('img');
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef0ff;--card:#fff;--ink:#1d1b54;--mute:#62608c;--main:#3f37c9;--on:#fff;--pop:#c8f04b;--line:#d5d7f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121033;--card:#201d4f;--ink:#ececff;--mute:#aaa8d6;--main:#c8f04b;--on:#1d1b54;--pop:#4f46d8;--line:#38347a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Sora,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}
+a{color:var(--main);font-weight:600}
+h1{font-size:34px;line-height:1.2;margin:18px 0 4px;font-weight:800}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+p{color:var(--mute);margin:0 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 14px Sora,system-ui,sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+label{display:block;margin:14px 0;font-weight:600}
+input{display:block;width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+#res{margin-top:18px;padding:20px;border-radius:16px;background:var(--card);border:2px solid var(--main);font-size:20px;font-weight:800;white-space:pre-line}
+</style>
+</head>
+<body>
+<main>
+<a href="index.html">← Zero8Ops home</a>
+<h1><span>Zero8Ops Calculator</span></h1>
+<p>Quick maths for forms, college and daily life.</p>
+<nav id="nav"></nav>
+<div id="fields"></div>
+<div id="res" role="status"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const today=(d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10))(new Date());
+const money=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
+const M={
+Age:{f:[['dob','Date of birth','date'],['on','Age on this date','date',today]],
+run(v){const a=new Date(v.dob),b=new Date(v.on);if(b<a)return'The second date must be after your birth date.';
+const add=m=>{const y=a.getUTCFullYear(),mo=a.getUTCMonth()+m,last=new Date(Date.UTC(y,mo+1,0)).getUTCDate();return new Date(Date.UTC(y,mo,Math.min(a.getUTCDate(),last)))};
+let m=(b.getUTCFullYear()-a.getUTCFullYear())*12+b.getUTCMonth()-a.getUTCMonth();if(add(m)>b)m--;
+return Math.floor(m/12)+' years, '+m%12+' months, '+Math.round((b-add(m))/864e5)+' days'}},
+Marks:{f:[['got','Marks you got'],['total','Total marks']],
+run(v){if(v.total<=0||v.got>v.total)return'Check the marks. Total must be at least your marks.';return(v.got/v.total*100).toFixed(2)+'%'}},
+CGPA:{f:[['cgpa','Your CGPA'],['x','Multiply by (check your university rule)','number',9.5]],
+run(v){const p=v.cgpa*v.x;return p>100?'Check your numbers. The result is over 100%.':p.toFixed(2)+'%'}},
+EMI:{f:[['p','Loan amount (₹)'],['r','Interest rate per year (%)'],['n','Time in months']],
+run(v){if(v.p<=0||v.n<1||!Number.isInteger(v.n))return'Enter a loan amount and whole months.';const r=v.r/1200,e=r?v.p*r/(1-Math.pow(1+r,-v.n)):v.p/v.n;
+return'EMI: '+money(e)+' per month\nInterest: '+money(e*v.n-v.p)+'\nTotal: '+money(e*v.n)}},
+Discount:{f:[['p','Price (₹)'],['d','Discount (%)']],
+run(v){if(v.d>100)return'Discount cannot be more than 100%.';const s=v.p*v.d/100;return'You pay: '+money(v.p-s)+'\nYou save: '+money(s)}}
+};
+function show(k){const m=M[k];document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===k));
+$('fields').textContent='';
+for(const[id,text,type='number',val]of m.f){const l=document.createElement('label'),i=document.createElement('input');l.textContent=text;i.id=id;i.type=type;if(type==='number'){i.min=0;i.step='any';i.inputMode='decimal'}if(val!==undefined)i.value=val;l.append(i);$('fields').append(l)}
+const calc=()=>{const v={};for(const[id,,type]of m.f){const s=$(id).value;if(s===''){$('res').textContent='Fill all boxes to see the answer.';return}v[id]=type==='date'?s:+s;if(v[id]<0){$('res').textContent='Numbers cannot be negative.';return}}$('res').textContent=m.run(v)};
+$('fields').oninput=calc;calc()}
+for(const k in M){const b=document.createElement('button');b.textContent=k;b.onclick=()=>show(k);$('nav').append(b)}
+show('Age');
+</script>
+</body>
+</html>
