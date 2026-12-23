@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero8Ops | Simple tools for everyday work</title>
+<style>
+:root{--ink:#14202e;--muted:#4d5b70;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--a:#c3cdec;--b:#c4e8e6;--c:#c9ecd6;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--ink:#eef2fa;--muted:#b4bfd4;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.16);--a:#171c38;--b:#10303a;--c:#14342a;color-scheme:dark}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));min-height:100vh;padding:16px}
+main{max-width:720px;margin:auto}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+header{padding:14px 18px;font-weight:800;font-size:1.15rem}
+h1{font-size:2rem;line-height:1.15;margin:30px 4px 8px}
+p{color:var(--muted);line-height:1.45}
+main>p{margin:0 4px 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{display:block;padding:18px;min-height:150px;color:inherit;text-decoration:none}
+h2{font-size:1.1rem;margin-bottom:6px}
+.card p{font-size:.9rem}
+.tag{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:.8rem;background:var(--ink);color:var(--a)}
+.soon{opacity:.75}
+footer{margin:28px 4px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<main>
+  <header class="glass">Zero8Ops</header>
+  <h1>Simple tools for everyday work.</h1>
+  <p>Free tools that run right in your browser.</p>
+  <div class="grid">
+    <a class="card glass" href="text.html"><h2>Text Tool</h2><p>Change case, clean and count your text.</p><span class="tag">Open tool</span></a>
+    <div class="card glass soon"><h2>PDF Tool</h2><p>Work with your PDF files.</p><span class="tag">Coming soon</span></div>
+    <a class="card glass" href="photo.html"><h2>Photo &amp; Signature</h2><p>Resize for online forms.</p><span class="tag">Open tool</span></a>
+    <div class="card glass soon"><h2>Calculator</h2><p>Quick everyday maths.</p><span class="tag">Coming soon</span></div>
+  </div>
+  <footer>© 2026 Zero8Ops</footer>
+</main>
+</body>
+</html>
