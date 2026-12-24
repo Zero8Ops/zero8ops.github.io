@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Embed Builder</title>
+<style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Embed Builder</span></h1><p>Design once, get ready bot code for Python and JavaScript.</p>
+<label>Title<input id="ti" maxlength="256" value="Welcome!"></label><label>Message<textarea id="de" rows="4" maxlength="4000">Read the rules and have fun.</textarea></label><label>Colour<input type="color" id="co" value="#5865f2"></label><label>Footer<input id="fo" maxlength="2048"></label><h3>Preview</h3><div id="pv" class="box" style="border-left:5px solid"><b></b><div></div><small></small></div><button id="py">Copy discord.py code</button><button id="js">Copy discord.js code</button><div id="code" class="box"></div></main><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent='Copied ✓',()=>b.textContent='Copy failed');
+const v=id=>$(id).value.trim(),q=JSON.stringify,hex=()=>'0x'+v('co').slice(1);
+function show(){const p=$('pv').children;p[0].textContent=v('ti');p[1].textContent=v('de');p[2].textContent=v('fo');$('pv').style.borderLeftColor=v('co');$('code').textContent=''}
+function out(c,b){if(!v('ti')&&!v('de')){$('code').textContent='Write a title or message first.';return}$('code').textContent=c;copy(c,b)}
+$('py').onclick=e=>out('embed = discord.Embed('+[v('ti')&&'title='+q(v('ti')),v('de')&&'description='+q(v('de')),'color='+hex()].filter(Boolean).join(', ')+')'+(v('fo')?'\nembed.set_footer(text='+q(v('fo'))+')':'')+'\nawait channel.send(embed=embed)',e.target);
+$('js').onclick=e=>out('const embed = new EmbedBuilder()'+(v('ti')?'\n  .setTitle('+q(v('ti'))+')':'')+(v('de')?'\n  .setDescription('+q(v('de'))+')':'')+(v('fo')?'\n  .setFooter({ text: '+q(v('fo'))+' })':'')+'\n  .setColor('+hex()+');\nawait channel.send({ embeds: [embed] });',e.target);
+document.querySelector('main').oninput=show;show();
+</script></body></html>

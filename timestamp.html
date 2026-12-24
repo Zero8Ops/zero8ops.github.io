@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Timestamp Maker</title>
+<style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Timestamp Maker</span></h1><p>Pick an event time and see who will be asleep.</p>
+<label>Your date and time<input type="datetime-local" id="t"></label><div id="codes"></div><h3>Your members</h3><div id="world" class="box"></div><button id="best">Find best time in next 24 hours</button></main><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent='Copied ✓',()=>b.textContent='Copy failed');
+const Z={India:'Asia/Kolkata',London:'Europe/London',Berlin:'Europe/Berlin','New York':'America/New_York','Los Angeles':'America/Los_Angeles',Tokyo:'Asia/Tokyo',Sydney:'Australia/Sydney'};
+const awake=(d,z)=>{const h=+new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',hourCycle:'h23'}).format(d);return h>=9&&h<23};
+const local=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function show(){const d=new Date($('t').value);$('codes').textContent='';$('world').textContent='';if(isNaN(d))return;
+for(const[s,n]of[['F','Full'],['f','Date and time'],['t','Time only'],['R','Countdown']]){const b=document.createElement('button'),c=`<t:${Math.floor(d/1000)}:${s}>`;b.textContent='Copy '+n;b.onclick=()=>copy(c,b);$('codes').append(b)}
+$('world').textContent=Object.entries(Z).map(([n,z])=>(awake(d,z)?'☀️ ':'🌙 ')+n+': '+d.toLocaleString('en-IN',{timeZone:z,weekday:'short',hour:'numeric',minute:'2-digit'})).join('\n')}
+$('best').onclick=()=>{const start=new Date($('t').value);let top,max=-1;for(let i=0;i<24;i++){const d=new Date(+start+i*36e5),n=Object.values(Z).filter(z=>awake(d,z)).length;if(n>max){max=n;top=d}}$('t').value=local(top);show()};
+$('t').oninput=show;$('t').value=local(new Date(Date.now()+36e5));show();
+</script></body></html>

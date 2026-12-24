@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops JSON Fixer</title>
+<style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>JSON Fixer</span></h1><p>Paste broken JSON. It repairs common mistakes.</p>
+<label>Your JSON<textarea id="in" rows="9" spellcheck="false" placeholder="{name: 'Bot', on: True,}"></textarea></label><button id="go">Fix and format</button><button id="cp">Copy result</button><div id="res" class="box"></div></main><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent='Copied ✓',()=>b.textContent='Copy failed');
+const re=/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\/\/[^\n]*|\/\*[\s\S]*?\*\/|,(?=(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*[}\]])|[A-Za-z_$][\w$]*/g;
+const fix=s=>s.replace(re,(m,i,all)=>{if(m[0]==='"')return m;if(m[0]==="'")return'"'+m.slice(1,-1).replace(/\\'/g,"'").replace(/\\.|"/g,x=>x==='"'?'\\"':x)+'"';if(m[0]==='/'||m===',')return'';if(/^\s*:/.test(all.slice(i+m.length)))return'"'+m+'"';return{True:'true',False:'false',None:'null',undefined:'null'}[m]||m});
+let good='';
+$('go').onclick=()=>{const s=$('in').value;good='';let note='✅ Already valid.\n';try{let o;try{o=JSON.parse(s)}catch(e){o=JSON.parse(fix(s));note='🔧 Fixed! Check the values.\n'}good=JSON.stringify(o,null,2);$('res').textContent=note+good}catch(e){$('res').textContent='Could not fix it: '+e.message}};
+$('cp').onclick=e=>good&&copy(good,e.target);
+</script></body></html>

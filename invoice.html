@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Invoice Maker</title>
+<style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Invoice Maker</span></h1><p>Your bill comes with a UPI QR for the exact amount.</p>
+<label>Your shop or name<input id="me"></label><label>Your UPI ID<input id="upi" placeholder="name@bank"></label><label>Customer name<input id="to"></label><label>Items: name, quantity, price (one per line)<textarea id="it" rows="4" placeholder="Welcome bot, 1, 500"></textarea></label><button id="go">Make bill</button><p id="msg"></p><canvas id="c" hidden></canvas><button id="sh" hidden>Share or download</button></main><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent='Copied ✓',()=>b.textContent='Copy failed');
+$('go').onclick=()=>{$('c').hidden=$('sh').hidden=true;const me=$('me').value.trim(),upi=$('upi').value.trim();let total=0;
+const rows=$('it').value.split('\n').filter(x=>x.trim()).map(l=>{const p=l.split(','),price=+p.pop(),n=+p.pop(),name=p.join(',').trim();if(!name||!(n>0)||!(price>0))return null;total+=n*price;return[name+' × '+n,(n*price).toFixed(2)]});
+if(!me||!/^[\w.\-]+@[\w.\-]+$/.test(upi)||!rows.length||rows.includes(null)){$('msg').textContent='Check your name, UPI ID and items.';return}
+$('msg').textContent='Scan the QR yourself once before sending.';
+const c=$('c'),g=c.getContext('2d');c.width=800;c.height=640+rows.length*44;g.fillStyle='#fff';g.fillRect(0,0,800,c.height);g.fillStyle='#221d3d';
+const T=(t,x,y,s=24,a='left',w=720)=>{g.font=s+'px system-ui';g.textAlign=a;g.fillText(t,x,y,w)};
+T(me,40,70,40);T('Bill to: '+($('to').value.trim()||'Customer'),40,120);T(new Date().toLocaleDateString('en-IN'),760,120,24,'right');
+let y=185;for(const[a,b]of rows){T(a,40,y,24,'left',520);T('₹'+b,760,y,24,'right');y+=44}
+T('Total: ₹'+total.toFixed(2),760,y+30,36,'right');
+const q=qrcode(0,'M');q.addData('upi://pay?pa='+upi+'&pn='+encodeURIComponent(me)+'&am='+total.toFixed(2)+'&cu=INR');q.make();
+const n=q.getModuleCount(),s=Math.floor(300/n),x0=(800-n*s)/2,y0=y+80;for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(x0+k*s,y0+r*s,s,s);
+T('Scan to pay '+upi,400,y0+n*s+50,24,'center');c.hidden=$('sh').hidden=false};
+$('sh').onclick=()=>$('c').toBlob(async b=>{const f=new File([b],'bill.png',{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}else{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='bill.png';a.click()}});
+document.querySelector('main').oninput=()=>$('c').hidden=$('sh').hidden=true;
+</script></body></html>
