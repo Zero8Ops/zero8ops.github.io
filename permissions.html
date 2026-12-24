@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Permission Calculator</title><style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Permission Calculator</span></h1><p>Tick what your bot needs. Give only what is necessary.</p><div id="list" class="box"></div><label>Application ID (optional, for invite link)<input id="id" inputmode="numeric"></label><div id="res" class="box"></div><button id="cp">Copy</button></main><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent="Copied ✓",()=>b.textContent="Copy failed");
+for(const[n,b]of[['View Channels',10],['Send Messages',11],['Read Message History',16],['Embed Links',14],['Attach Files',15],['Add Reactions',6],['Use Slash Commands',31],['Manage Messages',13],['Manage Channels',4],['Manage Roles',28],['Manage Server',5],['Kick Members',1],['Ban Members',2],['Timeout Members',40],['Connect to Voice',20],['Speak',21],['Administrator (full control, risky)',3]]){const l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=b;l.append(c,n);$('list').append(l)}
+let out='0';function calc(){let t=0n;document.querySelectorAll(':checked').forEach(c=>t|=1n<<BigInt(c.value));const id=$('id').value.trim();out=/^\d{17,20}$/.test(id)?'https://discord.com/oauth2/authorize?client_id='+id+'&scope=bot%20applications.commands&permissions='+t:String(t);$('res').textContent=out;$('cp').textContent='Copy'}
+document.querySelector('main').oninput=calc;$('cp').onclick=e=>copy(out,e.target);calc();
+</script></body></html>

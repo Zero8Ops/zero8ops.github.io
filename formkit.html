@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Form Ready Kit</title><style>
+:root{color-scheme:light;--bg:#f2f0fb;--card:#fff;--ink:#221d3d;--main:#5b47d6;--on:#fff;--pop:#b9adff;--line:#d9d3f5}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#15122a;--card:#221e40;--ink:#eeebff;--main:#b9adff;--on:#1b1640;--pop:#5b47d6;--line:#3b3468}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:20px 16px 48px}a{color:var(--main)}
+h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+label{display:block;margin:12px 0;font-weight:600}
+input,textarea{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+button{font:600 14px system-ui;border:0;border-radius:10px;padding:12px 14px;margin:4px 4px 4px 0;background:var(--main);color:var(--on)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+img,canvas{max-width:100%}
+input[type=checkbox]{display:inline;width:auto;margin-right:8px}</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Form Ready Kit</span></h1><p>Photo, signature and document in one go. Copy the sizes from your form notice; the filled numbers are only examples.</p><div class="box"><b>Photo</b><label>Choose image<input type="file" accept="image/*" id="pf"></label><label>Width (px)<input type="number" id="pw" value="350"></label><label>Height (px)<input type="number" id="ph" value="450"></label><label>Maximum KB<input type="number" id="pk" value="50"></label></div><div class="box"><b>Signature</b><label>Choose image<input type="file" accept="image/*" id="sf"></label><label>Width (px)<input type="number" id="sw" value="350"></label><label>Height (px)<input type="number" id="sh" value="150"></label><label>Maximum KB<input type="number" id="sk" value="20"></label></div><div class="box"><b>Document</b><label>Choose image<input type="file" accept="image/*" id="df"></label><label>Width (px)<input type="number" id="dw" value="1200"></label><label>Height (px)<input type="number" id="dh" value="1600"></label><label>Maximum KB<input type="number" id="dk" value="200"></label></div><button id="go">Make all ready</button><p id="msg"></p><div id="out"></div></main><script>
+const $=id=>document.getElementById(id);
+const copy=(t,b)=>navigator.clipboard.writeText(t).then(()=>b.textContent="Copied ✓",()=>b.textContent="Copy failed");
+$('go').onclick=async()=>{$('out').textContent='';$('msg').textContent='';const bad=[];
+for(const[i,n]of[['p','photo'],['s','signature'],['d','document']]){const f=$(i+'f').files[0];if(!f)continue;
+try{const W=+$(i+'w').value,H=+$(i+'h').value,max=$(i+'k').value*1024;if(!(W>0&&H>0&&max>0&&W<=4000&&H<=4000))throw 0;
+const im=await createImageBitmap(f,{imageOrientation:'from-image'}),c=document.createElement('canvas'),g=c.getContext('2d');c.width=W;c.height=H;g.fillStyle='#fff';g.fillRect(0,0,W,H);
+const k=(i==='p'?Math.max:Math.min)(W/im.width,H/im.height);g.drawImage(im,(W-im.width*k)/2,(H-im.height*k)/2,im.width*k,im.height*k);
+let q=.95,b;do{b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));q-=.05}while(b.size>max&&q>.1);
+if(b.size>max){bad.push(n+' is still over the limit');continue}
+const a=document.createElement('a'),v=new Image();a.href=v.src=URL.createObjectURL(b);a.download=n+'.jpg';a.textContent='Download '+n+'.jpg ('+Math.ceil(b.size/1024)+' KB)';v.style.display='block';a.append(v);$('out').append(a)}catch(e){bad.push('Check the '+n+' file and sizes')}}
+$('msg').textContent=bad.join('. ')||($('out').children.length?'Ready. Check each preview.':'Choose at least one image.')};
+</script></body></html>
