@@ -22,6 +22,13 @@ h2{font-size:1.1rem;margin-bottom:6px}
 .tag{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:.8rem;background:var(--ink);color:var(--a)}
 .soon{opacity:.75}
 footer{margin:28px 4px;color:var(--muted);font-size:.85rem}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav a{padding:8px 14px;color:inherit;text-decoration:none;font-size:.85rem;font-weight:600}
+h3{margin:28px 4px 12px;font-size:1.25rem}
+#q{width:100%;padding:14px 18px;margin-bottom:16px;color:inherit;font:inherit}
+.ico{display:block;font-size:2rem;margin-bottom:8px}
+.back{display:inline-block;margin-top:4px;color:inherit;font-weight:600}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -29,16 +36,82 @@ footer{margin:28px 4px;color:var(--muted);font-size:.85rem}
   <header class="glass">Zero8Ops</header>
   <h1>Simple tools for everyday work.</h1>
   <p>Free tools that run right in your browser.</p>
+  <input id="q" class="glass" type="search" placeholder="Search tools…" aria-label="Search tools">
+  <div class="grid" id="home">
+    <a class="card glass cat" href="#everyday"><span class="ico">🧰</span><h2>Everyday Tools</h2><p>3 tools</p></a>
+    <a class="card glass cat" href="#image"><span class="ico">🖼️</span><h2>Image &amp; Media</h2><p>2 tools</p></a>
+    <a class="card glass cat" href="#docs"><span class="ico">📄</span><h2>Document Tools</h2><p>2 tools</p></a>
+    <a class="card glass cat" href="#office"><span class="ico">💼</span><h2>Office &amp; Business</h2><p>Coming soon</p></a>
+    <a class="card glass cat" href="#dev"><span class="ico">💻</span><h2>Developer Tools</h2><p>Coming soon</p></a>
+    <a class="card glass cat" href="#discord"><span class="ico">🎮</span><h2>Discord Developer Tools</h2><p>Coming soon</p></a>
+  </div>
+  <p id="none" hidden>No tool found.</p>
+  <section id="everyday">
+  <a class="back" href="#">← All categories</a>
+  <h3>Everyday Tools</h3>
   <div class="grid">
     <a class="card glass" href="text.html"><h2>Text Tool</h2><p>Change case, clean and count your text.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="pdf.html"><h2>PDF Tool</h2><p>Merge, compress and make PDFs.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="photo.html"><h2>Photo &amp; Signature</h2><p>Resize for online forms.</p><span class="tag">Open tool</span></a>
     <a class="card glass" href="calculator.html"><h2>Calculator</h2><p>Age, marks, CGPA, EMI and discount.</p><span class="tag">Open tool</span></a>
     <a class="card glass" href="qr.html"><h2>QR Code Maker</h2><p>Make QR codes for links and UPI.</p><span class="tag">Open tool</span></a>
+  </div>
+  </section>
+  <section id="image">
+  <a class="back" href="#">← All categories</a>
+  <h3>Image &amp; Media</h3>
+  <div class="grid">
+    <a class="card glass" href="photo.html"><h2>Photo &amp; Signature</h2><p>Resize for online forms.</p><span class="tag">Open tool</span></a>
     <a class="card glass" href="compressor.html"><h2>Image Compressor</h2><p>Make photo files smaller.</p><span class="tag">Open tool</span></a>
+  </div>
+  </section>
+  <section id="docs">
+  <a class="back" href="#">← All categories</a>
+  <h3>Document Tools</h3>
+  <div class="grid">
+    <a class="card glass" href="pdf.html"><h2>PDF Tool</h2><p>Merge, compress and make PDFs.</p><span class="tag">Open tool</span></a>
     <a class="card glass" href="resume.html"><h2>Resume Maker</h2><p>Fill a form, download your resume.</p><span class="tag">Open tool</span></a>
   </div>
+  </section>
+  <section id="office">
+  <a class="back" href="#">← All categories</a>
+  <h3>Office &amp; Business</h3>
+  <div class="grid">
+    <div class="card glass soon"><h2>Invoice Maker</h2><p>Make simple bills.</p><span class="tag">Coming soon</span></div>
+  </div>
+  </section>
+  <section id="dev">
+  <a class="back" href="#">← All categories</a>
+  <h3>Developer Tools</h3>
+  <div class="grid">
+    <div class="card glass soon"><h2>JSON Formatter</h2><p>Clean and check JSON.</p><span class="tag">Coming soon</span></div>
+  </div>
+  </section>
+  <section id="discord">
+  <a class="back" href="#">← All categories</a>
+  <h3>Discord Developer Tools</h3>
+  <div class="grid">
+    <div class="card glass soon"><h2>Embed Builder</h2><p>Design Discord embeds.</p><span class="tag">Coming soon</span></div>
+    <div class="card glass soon"><h2>Timestamp Maker</h2><p>Make Discord time codes.</p><span class="tag">Coming soon</span></div>
+  </div>
+  </section>
   <footer>© 2026 Zero8Ops</footer>
 </main>
+<script>
+const q=document.getElementById('q'),home=document.getElementById('home'),none=document.getElementById('none'),secs=[...document.querySelectorAll('section')];
+function show(){
+  const t=q.value.trim().toLowerCase(),open=location.hash.slice(1);let found=0;
+  home.hidden=!!t||secs.some(s=>s.id===open);
+  secs.forEach(s=>{
+    let hits=0;
+    s.querySelectorAll('.card').forEach(c=>{const ok=!t||c.textContent.replace(/Open tool|Coming soon/,'').toLowerCase().includes(t);c.hidden=!ok;if(ok)hits++});
+    s.hidden=t?!hits:s.id!==open;
+    s.querySelector('.back').hidden=!!t;
+    if(t)found+=hits;
+  });
+  none.hidden=!t||found>0;
+}
+q.oninput=show;
+addEventListener('hashchange',()=>{q.value='';show();scrollTo(0,0)});
+show();
+</script>
 </body>
 </html>
