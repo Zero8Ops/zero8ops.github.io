@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Zero8Ops Typing Test</title><style>
+:root{color-scheme:light;--bg:#eef8fa;--card:#fff;--ink:#0d2b33;--main:#08697f;--on:#fff;--pop:#7fe0ee;--line:#c5e4ea;--ok:#137a3a;--no:#c02434}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#08191e;--card:#112a32;--ink:#e3f7fb;--main:#7fe0ee;--on:#08191e;--pop:#12606f;--line:#1f4651;--ok:#6ee7a0;--no:#ff8b98}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:16px 16px 40px}a{color:var(--main)}
+h1{margin:10px 0}h1 span{background:linear-gradient(transparent 68%,var(--pop) 68%)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+select,input,button,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+input{width:110px}button{background:var(--main);color:var(--on);font-weight:700;border:0}
+#text{position:relative;height:6.6em;overflow:hidden;font-size:1.25rem;line-height:2.2em;scroll-behavior:smooth;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 14px}
+#text::before{content:"";display:block;height:2.2em}
+.ghost{border-bottom:4px solid #e8890c}
+#hist div{padding:8px 0;border-bottom:1px solid var(--line)}#clr{margin-top:10px}
+#test,.test #setup,.test main>a,.test h1{display:none}.test #test{display:block}
+#start{width:100%;padding:16px;font-size:1.2rem}
+.now{background:var(--pop);border-radius:4px}.ok{color:var(--ok)}.no{color:var(--no);text-decoration:underline}
+textarea{width:100%;margin-top:10px;font-size:1.15rem}
+#stats{font-size:1.2rem;font-weight:700}#res{white-space:pre-line;font-size:1.1rem}
+</style></head><body><main><a href="index.html">← Zero8Ops home</a><h1><span>Typing Speed Test</span></h1>
+<div id="setup"><div class="row"><select id="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी (Unicode)</option></select><select id="lvl" aria-label="Difficulty"><option value="e">Easy</option><option value="m" selected>Medium</option><option value="h">Hard</option></select><select id="min" aria-label="Time"><option value="1">1 minute</option><option value="2">2 minutes</option><option value="5">5 minutes</option></select><input id="goal" type="number" placeholder="Target WPM" min="1"></div><button id="start">▶ Start typing</button>
+<h2>Your history</h2><div id="hist"></div><button id="clr">Clear history</button></div>
+<div id="test"><div class="row"><button id="exit">← Exit</button><button id="new">↻ Restart</button></div>
+<div id="stats"></div><div id="text"></div>
+<textarea id="in" rows="3" placeholder="Start typing here. The timer starts with your first key." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+<div id="res" role="status"></div></div></main><script>
+const $=id=>document.getElementById(id);
+const W={en:'the of and to in is you that it for on are with as they be at one have this from by word but what some we can out other were all there when up use your how said each she which do their time if will way about many then them write would like so these her long make thing see him two has look more day could go come did number sound no most people my over know water than call first who may down side been now find office letter report please meeting document computer work form date name city school question answer system public service'.split(' '),
+hi:'यह और है के में की को से पर हम आप वह एक नहीं था भी कर लिए अपने काम समय लोग घर दिन बात देश साल पानी किताब स्कूल शहर नाम सरकार कार्यालय पत्र रिपोर्ट बैठक जानकारी विभाग आवेदन परीक्षा सेवा विकास योजना भारत हिन्दी भाषा लिखना पढ़ना करना होता सकता गया दिया रहा बहुत अच्छा नया पहले बाद साथ'.split(' ')};
+let words=[],spans=[],timer=null,end=0,done=false,weak=[];
+const HARD={en:'acknowledge accommodate bureaucracy conscientious entrepreneur questionnaire miscellaneous pronunciation surveillance rhythm liaison necessary occurrence privilege maintenance phenomenon guarantee hierarchy schedule synchronize jurisdiction infrastructure Quarterly, (revised) "urgent" 2026; Rs.4,750 37.5% Ref#108'.split(' '),
+hi:'प्रशासनिक उत्तरदायित्व महत्वपूर्ण स्वतंत्रता अंतर्राष्ट्रीय प्रौद्योगिकी विश्वविद्यालय आवश्यकता क्षेत्रीय संस्कृति परिस्थिति व्यक्तिगत सर्वश्रेष्ठ कार्यान्वयन प्रतिनिधि अनुशासन निरीक्षण स्वास्थ्य श्रृंखला द्वारा'.split(' ')};
+const key=()=>'z8type-'+$('lang').value+$('min').value+$('lvl').value;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let ghost=0,gi=-1;
+function showHistory(){const h=load('z8hist',[]);$('hist').textContent='';$('clr').hidden=!h.length;
+if(!h.length)$('hist').textContent='No tests yet. Finish one to see it here.';
+for(const x of h){const d=document.createElement('div');d.textContent=x.wpm+' WPM · '+x.acc+'% · '+x.mode+' · '+x.date;$('hist').append(d)}}
+function race(){if(!ghost||!timer)return;let c=ghost*5*(($('min').value*60-(end-Date.now())/1000)/60),i=0;while(i<words.length-1&&c>words[i].length){c-=words[i].length+1;i++}
+if(spans[gi])spans[gi].classList.remove('ghost');gi=i;spans[i].classList.add('ghost')}
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function reset(){clearInterval(timer);timer=null;done=false;const l=$('lang').value,v=$('lvl').value,list=v==='h'?HARD[l]:v==='e'?W[l].filter(w=>w.length<5):W[l];ghost=load(key(),0);gi=-1;
+const extra=weak.length?list.filter(w=>weak.some(c=>w.includes(c))):[];
+words=Array.from({length:900},(_,i)=>extra.length&&i%2?pick(extra):pick(list));
+$('text').textContent='';spans=words.map(w=>{const e=document.createElement('span');e.textContent=w;$('text').append(e,' ');return e});
+spans[0].className='now';$('text').scrollTop=0;$('in').value='';$('in').disabled=false;$('res').textContent='';stats($('min').value*60);
+if(ghost)$('res').textContent='👻 Ghost Race: the orange line moves at your best speed, '+ghost+' WPM. Beat it!'}
+function score(final){const t=$('in').value.split(/\s+/);if($('in').value.startsWith(' '))t.shift();let good=0,total=0;const miss={};
+t.forEach((w,i)=>{const x=words[i]||'',cur=i===t.length-1,n=cur?w.length:Math.max(w.length,x.length);total+=n+(cur?0:1);
+for(let j=0;j<n;j++){if(w[j]===x[j])good++;else if(x[j])miss[x[j]]=(miss[x[j]]||0)+1}if(!cur&&w===x)good++});
+return{t,good,total,miss}}
+function stats(left){const r=score(),used=($('min').value*60-left)/60;
+$('stats').textContent='⏱ '+Math.ceil(left)+'s   ⚡ '+(used>.03?Math.round(r.good/5/used):0)+' WPM   🎯 '+(r.total?Math.floor(r.good/r.total*100):100)+'%'}
+function finish(){clearInterval(timer);done=true;$('in').disabled=true;$('in').blur();stats(0);
+const m=$('min').value,r=score(),wpm=Math.round(r.good/5/m),acc=r.total?Math.floor(r.good/r.total*100):0;
+let best=load(key(),0);const won=ghost&&acc>=80&&wpm>ghost;if(acc>=80&&wpm>best)save(key(),best=wpm);
+if(r.total){save('z8hist',[{wpm,acc,mode:[$('lang').value==='hi'?'Hindi':'English',$('lvl').selectedOptions[0].text,m+' min'].join(' '),date:new Date().toLocaleDateString('en-IN')},...load('z8hist',[])].slice(0,20));showHistory()}
+weak=Object.entries(r.miss).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);const goal=+$('goal').value;
+$('res').textContent=(won?'🏆 You beat your ghost!\n':'')+'Speed: '+wpm+' WPM\nAccuracy: '+acc+'%\nBest (80%+ accuracy): '+best+' WPM'+(goal?'\nTarget: '+(wpm>=goal?'✅ Reached':'❌ Not yet'):'')+(weak.length?'\nPractise: '+weak.join(' , ')+'  (Restart gives more of these)':'')}
+$('in').oninput=()=>{if(done)return;const m=$('min').value*60;
+if(!timer){end=Date.now()+m*1000;timer=setInterval(()=>{const left=(end-Date.now())/1000;left<=0?finish():(stats(left),race())},250)}
+const t=score().t,i=t.length-1;
+for(let k=Math.max(0,i-2);k<=i+2&&k<spans.length;k++)spans[k].className=(k<i?(t[k]===words[k]?'ok':'no'):k===i?'now':'')+(k===gi?' ghost':'');
+if(spans[i])$('text').scrollTop=spans[i].offsetTop-($('text').clientHeight-spans[i].offsetHeight)/2};
+for(const e of['paste','drop'])$('in').addEventListener(e,x=>x.preventDefault());
+$('new').onclick=()=>{reset();$('in').focus()};
+$('lang').onchange=()=>{weak=[];reset()};$('min').onchange=reset;$('lvl').onchange=()=>{weak=[];reset()};
+$('clr').onclick=e=>{if(e.target.textContent!=='Tap again to clear'){e.target.textContent='Tap again to clear';return}
+try{Object.keys(localStorage).filter(k=>k==='z8hist'||k.startsWith('z8type-')).forEach(k=>localStorage.removeItem(k))}catch(x){}e.target.textContent='Clear history';showHistory();reset()};
+showHistory();reset();
+function view(){const on=location.hash==='#test';document.body.classList.toggle('test',on);reset();scrollTo(0,0)}
+$('start').onclick=()=>{window.history.pushState(null,'','#test');view();$('in').focus()};
+$('exit').onclick=()=>window.history.back();
+addEventListener('popstate',view);
+if(location.hash)window.history.replaceState(null,'',location.pathname);
+</script></body></html>

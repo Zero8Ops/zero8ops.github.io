@@ -5,96 +5,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zero8Ops | Simple tools for everyday work</title>
 <style>
-:root{--ink:#14202e;--muted:#4d5b70;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.85);--a:#c3cdec;--b:#c4e8e6;--c:#c9ecd6;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--ink:#eef2fa;--muted:#b4bfd4;--glass:rgba(255,255,255,.08);--edge:rgba(255,255,255,.16);--a:#171c38;--b:#10303a;--c:#14342a;color-scheme:dark}}
+:root{color-scheme:light;--bg:#f6f5fc;--card:#fff;--ink:#17132e;--mute:#625d7d;--line:#e6e3f4;--main:#5a3ee6}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f0c1f;--card:#1b1735;--ink:#f1eeff;--mute:#aca6cc;--line:#2e2955;--main:#a996ff}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,sans-serif;color:var(--ink);background:linear-gradient(135deg,var(--a),var(--b) 55%,var(--c));min-height:100vh;padding:16px}
-main{max-width:720px;margin:auto}
-.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-header{padding:14px 18px;font-weight:800;font-size:1.15rem}
-h1{font-size:2rem;line-height:1.15;margin:30px 4px 8px}
-p{color:var(--muted);line-height:1.45}
-main>p{margin:0 4px 22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.card{display:block;padding:18px;min-height:150px;color:inherit;text-decoration:none}
-h2{font-size:1.1rem;margin-bottom:6px}
-.card p{font-size:.9rem}
-.tag{display:inline-block;margin-top:12px;padding:5px 12px;border-radius:99px;font-size:.8rem;background:var(--ink);color:var(--a)}
-.soon{opacity:.75}
-footer{margin:28px 4px;color:var(--muted);font-size:.85rem}
-nav{display:flex;flex-wrap:wrap;gap:8px}
-nav a{padding:8px 14px;color:inherit;text-decoration:none;font-size:.85rem;font-weight:600}
-h3{margin:28px 4px 12px;font-size:1.25rem}
-#q{width:100%;padding:14px 18px;margin-bottom:16px;color:inherit;font:inherit}
-.ico{display:block;font-size:2rem;margin-bottom:8px}
-.back{display:inline-block;margin-top:4px;color:inherit;font-weight:600}
+body{font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:960px;margin:auto;padding:0 16px 32px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0;font-weight:800;font-size:1.3rem}
+header a{font-size:.85rem;color:#fff;background:var(--main);padding:8px 14px;border-radius:99px;text-decoration:none}
+@media (prefers-color-scheme:dark){header a{color:#17132e}}
+.hero{background:radial-gradient(circle at 90% 0,#ff7ab6,transparent 45%),radial-gradient(circle at 0 100%,#22c7b8,transparent 50%),#3a24a8;color:#fff;border-radius:28px;padding:34px 20px;text-align:center}
+h1{font-size:2.2rem;line-height:1.12;margin-bottom:10px}
+.hero p{margin-bottom:20px}
+#q{width:100%;max-width:480px;padding:15px 20px;border:0;border-radius:99px;font:inherit;background:#fff;color:#17132e}
+.sub .hero{padding:16px}.sub .hero h1,.sub .hero p{display:none}
+h3{margin:30px 0 12px;font-size:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{display:block;padding:18px;background:var(--card);border:1px solid var(--line);border-radius:20px;color:inherit;text-decoration:none;box-shadow:0 8px 22px rgba(40,20,120,.08);transition:transform .15s}
+.card:hover,.card:active{transform:translateY(-3px)}
+h2{font-size:1.05rem;line-height:1.3;margin-bottom:6px}
+.card p{font-size:.86rem;color:var(--mute)}
+.tag{display:inline-block;margin-top:12px;color:var(--main);font-weight:700;font-size:.85rem}
+.tag:after{content:" →"}
+.ico{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:1.7rem;margin-bottom:12px;background:#ffe1ee}
+.cat:nth-child(2) .ico{background:#d9f4ff}.cat:nth-child(3) .ico{background:#fff0c9}.cat:nth-child(4) .ico{background:#dcf7e3}.cat:nth-child(5) .ico{background:#e9e3ff}.cat:nth-child(6) .ico{background:#ffe3d6}
+.back{display:inline-block;margin-top:20px;color:var(--main);font-weight:700}
+#none{margin-top:20px}
+footer{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);color:var(--mute);text-align:center}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-  <header class="glass">Zero8Ops</header>
-  <h1>Simple tools for everyday work.</h1>
-  <p>Free tools that run right in your browser.</p>
-  <input id="q" class="glass" type="search" placeholder="Search tools…" aria-label="Search tools">
-  <div class="grid" id="home">
-    <a class="card glass cat" href="#everyday"><span class="ico">🧰</span><h2>Everyday Tools</h2><p>4 tools</p></a>
-    <a class="card glass cat" href="#image"><span class="ico">🖼️</span><h2>Image &amp; Media</h2><p>3 tools</p></a>
-    <a class="card glass cat" href="#docs"><span class="ico">📄</span><h2>Document Tools</h2><p>2 tools</p></a>
-    <a class="card glass cat" href="#office"><span class="ico">💼</span><h2>Office &amp; Business</h2><p>1 tool</p></a>
-    <a class="card glass cat" href="#dev"><span class="ico">💻</span><h2>Developer Tools</h2><p>1 tool</p></a>
-    <a class="card glass cat" href="#discord"><span class="ico">🎮</span><h2>Discord Developer Tools</h2><p>4 tools</p></a>
+  <header>⚡ Zero8Ops <a href="#">All tools</a></header>
+  <div class="hero">
+  <h1>Your everyday toolbox, in one tap.</h1>
+  <p>16 free tools. No sign-up needed.</p>
+  <input id="q" type="search" placeholder="🔍 Search a tool…" aria-label="Search tools">
+  </div>
+  <div id="home">
+  <h3>Browse categories</h3>
+  <div class="grid">
+    <a class="card cat" href="#everyday"><span class="ico">🧰</span><h2>Everyday Tools</h2><p>4 tools</p></a>
+    <a class="card cat" href="#image"><span class="ico">🖼️</span><h2>Image &amp; Media</h2><p>3 tools</p></a>
+    <a class="card cat" href="#docs"><span class="ico">📄</span><h2>Document Tools</h2><p>2 tools</p></a>
+    <a class="card cat" href="#office"><span class="ico">💼</span><h2>Office &amp; Business</h2><p>2 tools</p></a>
+    <a class="card cat" href="#dev"><span class="ico">💻</span><h2>Developer Tools</h2><p>1 tool</p></a>
+    <a class="card cat" href="#discord"><span class="ico">🎮</span><h2>Discord Developer Tools</h2><p>4 tools</p></a>
+  </div>
+  <h3>⭐ Start here</h3><div class="grid"><a class="card" href="formkit.html"><span class="ico">📝</span><h2>Form Ready Kit</h2><p>Photo, signature and document.</p></a><a class="card" href="pdf.html"><span class="ico">📄</span><h2>PDF Tool</h2><p>Merge and compress.</p></a><a class="card" href="invoice.html"><span class="ico">🧾</span><h2>Invoice Maker</h2><p>Bill with UPI QR.</p></a><a class="card" href="timestamp.html"><span class="ico">🕒</span><h2>Timestamp Maker</h2><p>Plan Discord events.</p></a></div>
+  <h3>Why Zero8Ops?</h3><div class="grid"><div class="card"><h2>🆓 Free</h2><p>Every tool is free to use.</p></div><div class="card"><h2>🔒 Private</h2><p>Your files are processed on your device.</p></div><div class="card"><h2>📱 Phone friendly</h2><p>Made to work on small screens.</p></div></div>
   </div>
   <p id="none" hidden>No tool found.</p>
   <section id="everyday">
   <a class="back" href="#">← All categories</a>
   <h3>Everyday Tools</h3>
   <div class="grid">
-    <a class="card glass" href="text.html"><h2>Text Tool</h2><p>Change case, clean and count your text.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="calculator.html"><h2>Calculator</h2><p>Age, marks, CGPA, EMI and discount.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="qr.html"><h2>QR Code Maker</h2><p>Make QR codes for links and UPI.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="password.html"><h2>Password Generator</h2><p>Strong random passwords.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="text.html"><h2>Text Tool</h2><p>Change case, clean and count your text.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="calculator.html"><h2>Calculator</h2><p>Age, marks, CGPA, EMI and discount.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="qr.html"><h2>QR Code Maker</h2><p>Make QR codes for links and UPI.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="password.html"><h2>Password Generator</h2><p>Strong random passwords.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <section id="image">
   <a class="back" href="#">← All categories</a>
   <h3>Image &amp; Media</h3>
   <div class="grid">
-    <a class="card glass" href="photo.html"><h2>Photo &amp; Signature</h2><p>Resize for online forms.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="compressor.html"><h2>Image Compressor</h2><p>Make photo files smaller.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="formkit.html"><h2>Form Ready Kit</h2><p>Photo, signature and document together.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="photo.html"><h2>Photo &amp; Signature</h2><p>Resize for online forms.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="compressor.html"><h2>Image Compressor</h2><p>Make photo files smaller.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="formkit.html"><h2>Form Ready Kit</h2><p>Photo, signature and document together.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <section id="docs">
   <a class="back" href="#">← All categories</a>
   <h3>Document Tools</h3>
   <div class="grid">
-    <a class="card glass" href="pdf.html"><h2>PDF Tool</h2><p>Merge, compress and make PDFs.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="resume.html"><h2>Resume Maker</h2><p>Fill a form, download your resume.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="pdf.html"><h2>PDF Tool</h2><p>Merge, compress and make PDFs.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="resume.html"><h2>Resume Maker</h2><p>Fill a form, download your resume.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <section id="office">
   <a class="back" href="#">← All categories</a>
   <h3>Office &amp; Business</h3>
   <div class="grid">
-    <a class="card glass" href="invoice.html"><h2>Invoice Maker</h2><p>Make simple bills.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="invoice.html"><h2>Invoice Maker</h2><p>Make simple bills.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="typing.html"><h2>Typing Speed Test</h2><p>English and Hindi, with practice.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <section id="dev">
   <a class="back" href="#">← All categories</a>
   <h3>Developer Tools</h3>
   <div class="grid">
-    <a class="card glass" href="json.html"><h2>JSON Formatter</h2><p>Clean and check JSON.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="json.html"><h2>JSON Formatter</h2><p>Clean and check JSON.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <section id="discord">
   <a class="back" href="#">← All categories</a>
   <h3>Discord Developer Tools</h3>
   <div class="grid">
-    <a class="card glass" href="embed.html"><h2>Embed Builder</h2><p>Design Discord embeds.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="timestamp.html"><h2>Timestamp Maker</h2><p>Make Discord time codes.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="permissions.html"><h2>Permission Calculator</h2><p>Bot permissions and invite link.</p><span class="tag">Open tool</span></a>
-    <a class="card glass" href="planner.html"><h2>Bot Order Planner</h2><p>Make a clear bot request.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="embed.html"><h2>Embed Builder</h2><p>Design Discord embeds.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="timestamp.html"><h2>Timestamp Maker</h2><p>Make Discord time codes.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="permissions.html"><h2>Permission Calculator</h2><p>Bot permissions and invite link.</p><span class="tag">Open tool</span></a>
+    <a class="card" href="planner.html"><h2>Bot Order Planner</h2><p>Make a clear bot request.</p><span class="tag">Open tool</span></a>
   </div>
   </section>
   <footer>© 2026 Zero8Ops</footer>
@@ -111,6 +122,7 @@ function show(){
     s.querySelector('.back').hidden=!!t;
     if(t)found+=hits;
   });
+  document.body.classList.toggle('sub',home.hidden);
   none.hidden=!t||found>0;
 }
 q.oninput=show;
